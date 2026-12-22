@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { getLodge } from "@/lib/catalogue";
 import { formatters, pick } from "@/lib/format";
 
+import { DuneLines, PalmLine, Starfield } from "@/components/site/scenery";
 import { ADMIN_URL } from "@/lib/site";
 
 export async function SiteFooter() {
@@ -15,8 +16,10 @@ export async function SiteFooter() {
   const lodge = await getLodge();
 
   return (
-    <footer className="relative overflow-hidden bg-[oklch(0.22_0.035_165)] text-[oklch(0.92_0.015_85)]">
-      <div className="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full bg-chart-3/10 blur-3xl" />
+    <footer className="relative isolate overflow-hidden bg-[oklch(0.2_0.035_165)] text-[oklch(0.92_0.015_85)]">
+      <Starfield count={60} seed={21} shooting={false} className="opacity-60" />
+      <div className="pointer-events-none absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-chart-3/10 blur-3xl" />
+      <DuneLines className="-start-[10%] top-0 -z-10 h-40 text-white/[0.06]" lines={5} />
       <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div className="space-y-4">
           <BrandLockup name={t("brand.name")} place={t("brand.place")} />
@@ -59,7 +62,14 @@ export async function SiteFooter() {
           </p>
         </FooterColumn>
       </div>
-      <div className="relative border-t border-white/10">
+      {/* The name, large, sinking into the sand. */}
+      <div aria-hidden className="relative -z-10 -mb-[3vw] select-none overflow-hidden px-5 sm:px-8">
+        <p className="bg-gradient-to-b from-white/14 to-transparent bg-clip-text text-center font-heading text-[15vw] leading-none whitespace-nowrap text-transparent rtl:font-sans">
+          {t("brand.name")}
+        </p>
+        <PalmLine className="text-black/30" />
+      </div>
+      <div className="relative border-t border-white/10 bg-[oklch(0.2_0.035_165)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-5 text-xs opacity-60 sm:px-8">
           <p>{t("footer.rights", { year: new Date().getFullYear() })}</p>
           <div className="flex gap-5">
@@ -87,7 +97,10 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="w-fit opacity-80 transition-opacity hover:opacity-100">
+    <Link
+      href={href}
+      className="w-fit bg-gradient-to-r from-chart-3 to-chart-3 bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 opacity-80 transition-all duration-500 hover:bg-[length:100%_1px] hover:opacity-100 rtl:bg-right-bottom"
+    >
       {children}
     </Link>
   );

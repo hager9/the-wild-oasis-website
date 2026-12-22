@@ -56,7 +56,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       suppressHydrationWarning
       className={`${fraunces.variable} ${geist.variable} ${plexArabic.variable}`}
     >
-      <body className="flex min-h-dvh flex-col">
+      <body className="grain flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <Providers dir={dir}>
             <SiteHeader />

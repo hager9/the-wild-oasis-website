@@ -4,6 +4,8 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CountNumber, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { Faq } from "@/components/site/faq";
+import { HeroParallax, Parallax, RouteMap, SplitTitle } from "@/components/site/motion-scenes";
+import { DuneLines, PalmLine, Starfield, Sun as SkySun, WordMarquee } from "@/components/site/scenery";
 import { Container, Eyebrow } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
@@ -23,6 +25,7 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
   const locale = raw as Locale;
   setRequestLocale(locale);
   const t = await getTranslations("siwa");
+  const tHome = await getTranslations("home");
   const [lodge, { accommodations }] = await Promise.all([getLodge(), getCatalogue()]);
   const inCategory = (slug: string) => accommodations.filter((a) => a.category.slug === slug);
   const hero = photoOf(inCategory("dune-villas")[1] ?? inCategory("dune-villas")[0]);
@@ -62,19 +65,22 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
 
   return (
     <>
-      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-black text-white">
-        {hero && <Image src={hero} alt="" fill priority sizes="100vw" className="animate-drift object-cover opacity-85 motion-reduce:animate-none" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30" />
-        <Container className="relative pt-40 pb-16 sm:pb-24">
-          <Reveal className="max-w-4xl space-y-6">
-            <Eyebrow className="text-chart-3">{t("eyebrow")}</Eyebrow>
-            <h1 className="text-5xl leading-[1.02] text-balance sm:text-7xl">{t("title")}</h1>
-            <p className="max-w-2xl text-lg leading-relaxed opacity-85">{t("intro")}</p>
-          </Reveal>
+      <HeroParallax src={hero} alt="" className="min-h-[92svh]">
+        <Container className="pt-40 pb-16 sm:pb-24">
+          <div className="max-w-4xl space-y-6">
+            <Reveal y={12}>
+              <Eyebrow className="text-chart-3">{t("eyebrow")}</Eyebrow>
+            </Reveal>
+            <SplitTitle text={t("title")} className="text-5xl leading-[1.02] text-balance sm:text-7xl" />
+            <Reveal delay={0.4} y={12}>
+              <p className="max-w-2xl text-lg leading-relaxed opacity-85">{t("intro")}</p>
+            </Reveal>
+          </div>
         </Container>
-      </section>
+      </HeroParallax>
 
-      <section className="border-b py-14">
+      <section className="relative isolate overflow-hidden border-b py-16">
+        <DuneLines className="-start-[10%] top-1/2 -z-10 h-40 -translate-y-1/2 opacity-60" lines={5} />
         <Container>
           <RevealGroup className="grid grid-cols-2 gap-8 lg:grid-cols-4">
             {facts.map((fact) => (
@@ -98,22 +104,28 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
             <p className="text-lg leading-relaxed text-muted-foreground">{t("lodgeBody2")}</p>
           </Reveal>
           <div className="grid grid-cols-5 gap-4">
-            <Reveal className="relative col-span-3 aspect-[3/4] overflow-hidden rounded-[2rem]">
-              {lodgeA && <Image src={lodgeA} alt="" fill sizes="30vw" className="object-cover" />}
-            </Reveal>
-            <Reveal delay={0.1} className="relative col-span-2 mt-16 aspect-[3/5] overflow-hidden rounded-[2rem]">
-              {lodgeB && <Image src={lodgeB} alt="" fill sizes="20vw" className="object-cover" />}
-            </Reveal>
+            <Parallax distance={25} className="col-span-3">
+              <Reveal className="relative aspect-[3/4] overflow-hidden rounded-t-full rounded-b-[2rem]">
+                {lodgeA && <Image src={lodgeA} alt="" fill sizes="30vw" className="object-cover" />}
+              </Reveal>
+            </Parallax>
+            <Parallax distance={70} className="col-span-2 mt-16">
+              <Reveal delay={0.1} className="relative aspect-[3/5] overflow-hidden rounded-[2rem]">
+                {lodgeB && <Image src={lodgeB} alt="" fill sizes="20vw" className="object-cover" />}
+              </Reveal>
+            </Parallax>
           </div>
         </Container>
       </section>
 
-      <section className="bg-[oklch(0.22_0.035_165)] py-24 text-[oklch(0.94_0.015_85)] sm:py-28">
+      <section className="relative isolate overflow-hidden bg-[oklch(0.2_0.035_165)] pt-24 pb-44 text-[oklch(0.94_0.015_85)] sm:pt-28 sm:pb-64">
+        <Starfield count={80} seed={5} />
+        <PalmLine className="-z-10 text-black/60" />
         <Container className="space-y-12">
           <h2 className="text-4xl sm:text-5xl">{t("ecoTitle")}</h2>
           <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {eco.map(({ icon: Icon, text }) => (
-              <RevealItem key={text} className="space-y-4 rounded-[1.5rem] bg-white/5 p-6">
+              <RevealItem key={text} className="space-y-4 rounded-[1.5rem] border border-white/10 bg-white/[0.05] p-6 backdrop-blur-sm transition-colors hover:border-chart-3/40">
                 <Icon className="size-6 text-chart-3" />
                 <p className="text-sm leading-relaxed opacity-85">{text}</p>
               </RevealItem>
@@ -127,10 +139,19 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
           <h2 className="text-4xl sm:text-5xl">{t("seasonsTitle")}</h2>
           <RevealGroup className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             {when.map((s) => (
-              <RevealItem key={s.key} className="space-y-3 rounded-[1.5rem] border p-6">
+              <RevealItem key={s.key} className="overflow-hidden rounded-[1.5rem] border bg-card">
+                <div className="relative h-28 overflow-hidden" style={{ background: SKIES[s.key] }}>
+                  <SkySun night={s.key === "festival"} className={s.key === "summer" ? "absolute top-5 left-1/2 size-12 -translate-x-1/2" : "absolute top-8 right-8 size-9"} />
+                  {s.key === "festival" && <Starfield count={24} seed={9} shooting={false} className="z-0" />}
+                  <svg aria-hidden viewBox="0 0 300 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-10 w-full">
+                    <path d="M0 40 C 60 18, 110 30, 160 34 S 250 14, 300 28 V60 H0 Z" fill="var(--color-card)" />
+                  </svg>
+                </div>
+                <div className="space-y-3 p-6 pt-3">
                 <p className="text-xs font-medium tracking-[0.18em] text-accent-foreground uppercase">{s.when}</p>
                 <h3 className="text-2xl leading-tight">{s.title}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+                </div>
               </RevealItem>
             ))}
           </RevealGroup>
@@ -140,18 +161,35 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
       <section id="getting-here" className="scroll-mt-24 bg-secondary/40 py-24 sm:py-28">
         <Container className="space-y-12">
           <h2 className="text-4xl sm:text-5xl">{t("gettingTitle")}</h2>
-          <RevealGroup className="grid gap-5 md:grid-cols-3">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <Reveal>
+            <RouteMap
+              stops={[
+                { name: t("route.cairo"), note: t("route.cairo_note") },
+                { name: t("route.matruh"), note: t("route.matruh_note") },
+                { name: t("route.siwa"), note: t("route.siwa_note") },
+              ]}
+            />
+          </Reveal>
+          <RevealGroup className="grid gap-4">
             {getting.map(({ icon: Icon, title, body }) => (
-              <RevealItem key={title} className="space-y-4 rounded-[1.5rem] border bg-card p-6">
-                <span className="flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+              <RevealItem key={title} className="flex gap-4 rounded-[1.5rem] border bg-card p-5">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   <Icon className="size-5" />
                 </span>
-                <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+                <div className="space-y-1">
+                  <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+                </div>
               </RevealItem>
             ))}
           </RevealGroup>
+          </div>
         </Container>
+      </section>
+
+      <section aria-hidden className="overflow-hidden border-y bg-secondary/60 py-6">
+        <WordMarquee words={tHome("marquee").split("|")} className="font-heading text-3xl text-foreground/75 italic rtl:font-sans rtl:not-italic" reverse />
       </section>
 
       <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
@@ -196,6 +234,14 @@ export default async function SiwaPage({ params }: PageProps<"/[locale]/siwa">) 
     </>
   );
 }
+
+/** The sky above each season's card. */
+const SKIES = {
+  winter: "linear-gradient(180deg, #9cc9e6, #e8f2f4)",
+  spring: "linear-gradient(180deg, #f3b8a1, #fbe3c4)",
+  summer: "linear-gradient(180deg, #f0b25a, #f7dca3)",
+  festival: "linear-gradient(180deg, #0d1530, #2b3a66)",
+} as const;
 
 function Contact({ icon: Icon, label, children }: { icon: typeof Mail; label: string; children: React.ReactNode }) {
   return (
