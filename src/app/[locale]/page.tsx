@@ -63,6 +63,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HeroParallax
         src={photoOf(hero)}
         alt={pick(hero, "name", locale)}
+        below={
+          <Container className="pb-14 sm:pb-20">
+            <Reveal delay={0.7} y={16} className="mt-10 max-w-3xl">
+              <SearchBar minNights={lodge.min_nights} maxNights={lodge.max_nights} />
+            </Reveal>
+            <div className="mt-10 hidden items-center gap-3 text-xs tracking-[0.2em] text-white/60 uppercase sm:flex rtl:tracking-normal">
+              <span className="relative h-10 w-px overflow-hidden bg-white/20">
+                <span className="absolute inset-0 animate-scroll-cue bg-white motion-reduce:animate-none" />
+              </span>
+              {t("home.scroll")}
+            </div>
+          </Container>
+        }
         aside={
           <div className="pointer-events-none absolute end-6 bottom-8 hidden text-white/80 lg:block xl:end-12">
             <SpinBadge text={t("home.badge").repeat(2)}>
@@ -71,7 +84,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </div>
         }
       >
-        <Container className="pt-40 pb-14 sm:pb-20">
+        <Container className="pt-40">
           <div className="max-w-4xl space-y-6">
             <Reveal y={16}>
               <Eyebrow className="text-chart-3">{t("home.eyebrow")}</Eyebrow>
@@ -80,15 +93,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <Reveal delay={0.5} y={16}>
               <p className="max-w-xl text-lg leading-relaxed text-pretty text-white/80">{t("home.heroBody")}</p>
             </Reveal>
-          </div>
-          <Reveal delay={0.7} className="mt-10 max-w-3xl">
-            <SearchBar minNights={lodge.min_nights} maxNights={lodge.max_nights} />
-          </Reveal>
-          <div className="mt-10 hidden items-center gap-3 text-xs tracking-[0.2em] text-white/60 uppercase sm:flex rtl:tracking-normal">
-            <span className="relative h-10 w-px overflow-hidden bg-white/20">
-              <span className="absolute inset-0 animate-scroll-cue bg-white motion-reduce:animate-none" />
-            </span>
-            {t("home.scroll")}
           </div>
         </Container>
       </HeroParallax>

@@ -40,14 +40,32 @@ export function SplitTitle({ text, className, delay = 0, as: Tag = "h1" }: { tex
   );
 }
 
-/** The home hero: the photo sinks and the words fade as the page scrolls away. */
-export function HeroParallax({ src, alt, children, aside, className }: { src: string; alt: string; children: ReactNode; aside?: ReactNode; className?: string }) {
+/**
+ * A full-height photo hero: the photo sinks and the words fade as the page
+ * scrolls away. `below` (a search bar, say) stays solid: fading it would
+ * also wash out its frosted glass.
+ */
+export function HeroParallax({
+  src,
+  alt,
+  children,
+  below,
+  aside,
+  className,
+}: {
+  src: string;
+  alt: string;
+  children: ReactNode;
+  below?: ReactNode;
+  aside?: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "28%"]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.12]);
-  const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+  const fade = useTransform(scrollYProgress, [0.1, 0.55], [1, 0]);
   const lift = useTransform(scrollYProgress, [0, 1], ["0px", reduce ? "0px" : "-90px"]);
 
   return (
@@ -57,9 +75,10 @@ export function HeroParallax({ src, alt, children, aside, className }: { src: st
       </motion.div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/30 to-black/50" />
       <div className="absolute inset-x-0 top-0 -z-10 h-1/2 bg-gradient-to-b from-black/40 to-transparent" />
-      <motion.div style={{ opacity: fade, y: lift }} className="w-full">
-        {children}
-      </motion.div>
+      <div className="w-full">
+        <motion.div style={{ opacity: fade, y: lift }}>{children}</motion.div>
+        {below}
+      </div>
       {aside}
     </section>
   );
